@@ -51,7 +51,7 @@ app.post("/alunos", (req,res) =>{
     }
 
     const novoAluno = {
-        id: alunos.lenght ? Math.max( ...alunos.map(a => a.id)) + 1 : 1,
+        id: alunos.length ? Math.max( ...alunos.map(a => a.id)) + 1 : 1,
         nome, 
         email,
         turma
@@ -64,7 +64,7 @@ app.post("/alunos", (req,res) =>{
 
 //PUT - Atualizar aluno
 app.put("/aluno/:id", (req, res) => {
-    const id = (Number.req.params.id)
+    const id = Number(req.params.id)
 
     const indice = alunos.findIndex(a => a.id ===id);
     
@@ -94,7 +94,7 @@ app.put("/aluno/:id", (req, res) => {
 
 //DELETE - Excluir aluno - desafio montar estrutura
 app.delete("/aluno/:id", (req, res) => {
-    const id = Number (reqparams.id);
+    const id = Number (req.params.id);
 
     const existe =  alunos.some(a => a.id === id);
 
@@ -108,7 +108,33 @@ app.delete("/aluno/:id", (req, res) => {
     res.status(204).send();
 });
 
+//PATCH - Editar pouca coisa
+app.patch("/aluno/:id", (req, res) => {
+    const id = Number(req.params.id)
+
+    const indice = alunos.findIndex(a => a.id ===id);
+    
+    if(indice === -1 ){
+        return res.status(404).json({
+            mensagem: "Aluno não encontrado"
+        });
+    }
+    
+    const {nome, email, turma } = req.body;
+
+    if (nome !== undefined) alunos[indice].nome = nome;
+    if (email !== undefined) alunos[indice].email = email;
+    if (turma !== undefined) alunos[indice].turma = turma;
+
+    return res.status(200).json({
+        mensagem: "Aluno atualizado com sucesso!",
+        aluno: alunos[indice]
+    })
+})
+
+
 // inciar servidor
 app.listen(PORT, () => {
-    console.log(`API executanto em http://localhost:${PORT}`);
+    console.log(`API executando em http://localhost:${PORT}`);
 });
+
